@@ -1,0 +1,41 @@
+%PDF-1.5
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 800 600] /CropBox [100 100 700 500] /Contents 4 0 R /Resources << >> /VP [5 0 R] >>
+endobj
+4 0 obj
+<< /Length 180 >>
+stream
+1 0 0 rg 150 300.0 250.0 150.0 re f 0 0.7 0 rg 400.0 300.0 250.0 150.0 re f 0 0 1 rg 150 150 250.0 150.0 re f 1 0.9 0 rg 400.0 150 250.0 150.0 re f 0 0 0 rg 394.0 294.0 12 12 re f
+
+endstream
+endobj
+5 0 obj
+<< /Type /Viewport /BBox [150 150 650 450] /Measure 6 0 R >>
+endobj
+6 0 obj
+<< /Type /Measure /Subtype /GEO /GPTS [20.5 76.15 20.54 76.15 20.54 76.21 20.5 76.21] /LPTS [0 0 0 1 1 1 1 0] /GCS 7 0 R >>
+endobj
+7 0 obj
+<< /Type /GEOGCS /EPSG 4326 /WKT (GEOGCS["WGS 84",DATUM["WGS_1984"]]) >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000258 00000 n 
+0000000489 00000 n 
+0000000565 00000 n 
+0000000704 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+792
+%%EOF
