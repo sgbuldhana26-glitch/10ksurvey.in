@@ -1,0 +1,292 @@
+[
+ {
+  "test": "A1 app loads with placeholder config, no JS errors",
+  "pass": true,
+  "detail": "[]"
+ },
+ {
+  "test": "A2 existing Backup & Restore controls still present",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "A3 Cloud Sync section renders 'not configured'",
+  "pass": true,
+  "detail": "Cloud Sync (Supabase)Your data stays on this phone first. When online it is also copied to your private cloud. District:"
+ },
+ {
+  "test": "A4 seeding works / local save unaffected by cloud code",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "B1 unauthorised Google account is rejected and signed out",
+  "pass": true,
+  "detail": "This Google account (intruder@gmail.com) is not the authorised owner. Nothing was uploaded."
+ },
+ {
+  "test": "B2 nothing uploaded for the intruder",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "C1 PKCE Google sign-in completes, URL cleaned",
+  "pass": true,
+  "detail": "http://localhost:8765/"
+ },
+ {
+  "test": "C2 no upload before migration consent",
+  "pass": true,
+  "detail": "cloud rows=0"
+ },
+ {
+  "test": "C3 safety backup downloaded before migration",
+  "pass": true,
+  "detail": "GSDA-safety-backup-buldhana-2026-12-18.json 28907 bytes"
+ },
+ {
+  "test": "C4 safety backup contains all stores incl. blobs, excludes tiles",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "C5 migration finished and verified",
+  "pass": true,
+  "detail": "{\"local\": 31, \"ok\": 31, \"bad\": 0, \"files\": 6, \"badKeys\": []}"
+ },
+ {
+  "test": "C6 all 14 wells in cloud (one row each)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "C7 history/gs_custom/draft/profile rows exist",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "C8 IndexedDB rows for files/projects/photos/maps/mapimg/atts/attb",
+  "pass": true,
+  "detail": "['gs_custom', 'history', 'idb:gsda_fieldmaps_db/photos', 'idb:gsda_fieldmaps_db/projects', 'idb:gsda_fm2_Buldhana/attb', 'idb:gsda_fm2_Buldhana/atts', 'idb:gsda_fm2_Buldhana/mapimg', 'idb:gsda_fm2_Buldhana/maps', 'idb:well_inventory_db/files', 'ls_key', 'w10k']"
+ },
+ {
+  "test": "C9 tiles and app undo-copy (meta) not uploaded",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "C10 6 blobs (3 files, 1 map photo, 1 map image, 1 attachment) in private Storage under <uid>/buldhana/, sizes verified",
+  "pass": true,
+  "detail": "6"
+ },
+ {
+  "test": "C11 local data untouched by migration (LocalStorage identical; only cloud session keys added)",
+  "pass": true,
+  "detail": "['gsda_cloud_device_v1', 'gsda_cloud_session_v1']"
+ },
+ {
+  "test": "C12 local data untouched (IndexedDB records/blobs identical)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "C13 session/district tokens never uploaded",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "D1 repeated sync creates no duplicate rows/uploads",
+  "pass": true,
+  "detail": "posts 6->6 rev 31->31"
+ },
+ {
+  "test": "E1 offline: sync does nothing, no error loss; pending shows edits (2 records + 1 file + 1 deletion)",
+  "pass": true,
+  "detail": "{'rec': 4, 'files': 1}"
+ },
+ {
+  "test": "E2 offline: local save works and data still readable",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "E3 automatic sync on reconnect uploads everything",
+  "pass": true,
+  "detail": "{'rec': 0, 'files': 0}"
+ },
+ {
+  "test": "E4 deletion became a recoverable tombstone (data kept)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "E5 old version archived on update",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "F1 failed upload is reported, other item still uploaded",
+  "pass": true,
+  "detail": "['1:54:44 AM \u2013 simulated storage failure']"
+ },
+ {
+  "test": "F2 failed item stays pending (nothing lost)",
+  "pass": true,
+  "detail": "{'rec': 1, 'files': 1}"
+ },
+ {
+  "test": "F3 retry succeeds, no duplicate file objects",
+  "pass": true,
+  "detail": "files 8->9"
+ },
+ {
+  "test": "G1 wiped local storage is NOT mirrored to cloud (held for confirmation)",
+  "pass": true,
+  "detail": "14"
+ },
+ {
+  "test": "G2 'Restore from cloud' brings the wells back",
+  "pass": true,
+  "detail": "14"
+ },
+ {
+  "test": "H1 fresh phone downloads ALL cloud data incl. photos/PDFs/maps (hashes+blob sizes equal)",
+  "pass": true,
+  "detail": "missing/different: []"
+ },
+ {
+  "test": "H2 deleted well stayed deleted, active wells present on phone 2",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "H3 fresh phone received schema-compatible IndexedDB (app can open it)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "I1 simultaneous edit: newer edit wins, loser kept as conflict copy (nothing lost)",
+  "pass": true,
+  "detail": "cloud=FromPhone2 phone1=FromPhone2 conflicts=['FromPhone1']"
+ },
+ {
+  "test": "I2 conflict loser also archived in cloud versions or local conflicts",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "J1 Washim data tagged separately; Buldhana rows untouched",
+  "pass": true,
+  "detail": "w10k washim=3"
+ },
+ {
+  "test": "J2 Washim phone did not pull Buldhana records",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "J3 Washim blob paths are in /washim/ folder",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "O1 migration with failing uploads does not claim success and loses nothing",
+  "pass": true,
+  "detail": "uploading"
+ },
+ {
+  "test": "O2 after restart + connection back, migration resumes and verifies (no second safety-backup prompt)",
+  "pass": true,
+  "detail": "{\"local\": 22, \"ok\": 22, \"bad\": 0, \"files\": 6, \"badKeys\": []}"
+ },
+ {
+  "test": "K1 expired access token refreshed transparently",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "L1 Cloud Sync section shows status, pending, last sync, migration, Sync Now",
+  "pass": true,
+  "detail": "Cloud Sync (Supabase)Your data stays on this phone first. When online it is also copied to your private cloud. District: BuldhanaConnection: connected as owner@gmail.comMigration: complete (12/18/2026)Automatic sync: on \u00b7 Pending: 0 record("
+ },
+ {
+  "test": "L2 no uncaught JS errors in app during whole run",
+  "pass": true,
+  "detail": "[]"
+ },
+ {
+  "test": "M1 dashboard asks for Google login when signed out",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "M2 dashboard rejects non-owner Google account",
+  "pass": true,
+  "detail": "This Google account is not authorised."
+ },
+ {
+  "test": "M3 dashboard KPIs read from Supabase (not phone)",
+  "pass": true,
+  "detail": "22 Well records 2 Talukas 17 Villages 3 Districts"
+ },
+ {
+  "test": "M4 taluka summary + search/filter",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "M5 search filters records",
+  "pass": true,
+  "detail": "1 of 14 records"
+ },
+ {
+  "test": "M6 detail view opens with fields",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "M7 photographs & PDFs listed with signed download links",
+  "pass": true,
+  "detail": "\nDownload sketch (w10k_sketch_W1_S1)\n\nDownload well (w10k_well_W1_S1)\n\u2b07 proof.pdf"
+ },
+ {
+  "test": "M8 CSV export",
+  "pass": true,
+  "detail": "\"District\",\"Taluka\",\"Village\",\"Well No\",\"Sheet No\",\"Date\""
+ },
+ {
+  "test": "M9 Excel export",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "M10 complete backup JSON (records + file manifest)",
+  "pass": true,
+  "detail": "35 rec 9 files"
+ },
+ {
+  "test": "M11 dashboard shows device sync status + storage usage",
+  "pass": true,
+  "detail": "District\tDevice\tLast sync\tPending\tErrors Buldhana\tdev-yfgtwj20mxsc59zf\t12/18/2026, 1:54:55 AM\t0\tnone Buldhana\tdev-mlxh73fwmxsc5dro\t12/18/2026, 1:54:47 AM\t0\tnone"
+ },
+ {
+  "test": "M12 no JS errors on dashboard",
+  "pass": true,
+  "detail": "[]"
+ },
+ {
+  "test": "N1 SW v67 precaches app shell + cloud scripts (offline-capable)",
+  "pass": true,
+  "detail": "['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png', '/icon-maskable-192.png', '/icon-maskable-512.png', '/cloud-config.js', '/cloud/supa.js', '/cloud/sync.js']"
+ },
+ {
+  "test": "N2 app reloads fully offline from cache with Cloud Sync section",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "test": "N3 supabase/API requests are never cached by the SW",
+  "pass": true,
+  "detail": ""
+ }
+]

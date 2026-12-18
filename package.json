@@ -1,0 +1,10 @@
+{
+  "name": "10ksurvey-fieldmap",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GSDA Well Inventory / Field Maps app (static, offline-first, optional Supabase personal cloud backup)",
+  "scripts": {
+    "build": "node scripts/gen-config.js",
+    "test": "python3 tests/e2e.py"
+  }
+}

@@ -1,0 +1,41 @@
+%PDF-1.5
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 400] /Contents 4 0 R /Resources << >> /VP [5 0 R] >>
+endobj
+4 0 obj
+<< /Length 103 >>
+stream
+0.93 0.95 0.90 rg 50 50 500 300 re f 0.1 0.2 0.8 RG 3 w 50 50 500 300 re S 1 0 0 rg 290 190 20 20 re f
+
+endstream
+endobj
+5 0 obj
+<< /Type /Viewport /BBox [50 50 550 350] /Name (Map) /Measure 6 0 R >>
+endobj
+6 0 obj
+<< /Type /Measure /Subtype /GEO /GPTS [20.5 76.15 20.54 76.15 20.54 76.21 20.5 76.21] /LPTS [0 0 0 1 1 1 1 0] /GCS 7 0 R >>
+endobj
+7 0 obj
+<< /Type /PROJCS /EPSG 3857 /WKT (PROJCS["WGS 84 / Pseudo-Mercator",GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563]]]]) >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000231 00000 n 
+0000000385 00000 n 
+0000000471 00000 n 
+0000000610 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+774
+%%EOF

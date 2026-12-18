@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>10K Survey – Private Dashboard</title>
+<style>
+:root{--bg:#f3f8f5;--card:#fff;--tx:#14201a;--mu:#5f6f66;--bd:#d9e3dd;--ac:#2e9e5b;--ac2:#1f7a43;--warn:#b3261e;--hd:#123d27}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1a14;--card:#16241c;--tx:#e6f1ea;--mu:#93a69a;--bd:#274034;--ac:#3fbf74;--ac2:#6ad79a;--hd:#0b2a1a}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--tx)}
+header{background:var(--hd);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1}header small{opacity:.8}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.kpi b{display:block;font-size:30px;color:var(--ac2);line-height:1.1}.kpi span{color:var(--mu);font-size:13px}
+button,select,input{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+button{cursor:pointer}button.pri{background:var(--ac);border-color:var(--ac);color:#fff}button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>input{flex:1;min-width:160px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--bd)}th{color:var(--mu);font-weight:600;position:sticky;top:0;background:var(--card)}
+tbody tr{cursor:pointer}tbody tr:hover{background:rgba(46,158,91,.08)}
+.scroll{max-height:460px;overflow:auto}.mut{color:var(--mu)}.err{color:var(--warn)}
+dialog{border:1px solid var(--bd);border-radius:14px;max-width:760px;width:94vw;background:var(--card);color:var(--tx);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 10px;font-size:14px}.kv dt{color:var(--mu)}.kv dd{margin:0;word-break:break-word}
+.files a{display:inline-block;margin:4px 8px 4px 0}.thumbs{display:flex;gap:8px;flex-wrap:wrap}.thumbs img{height:110px;border-radius:8px;border:1px solid var(--bd)}
+.bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+#login{max-width:420px;margin:12vh auto;text-align:center}
+</style></head><body>
+<header><h1>10K Survey – Private Dashboard</h1><small id="who"></small><button id="out" hidden>Sign out</button></header>
+<main>
+<div id="login" class="card" hidden><h2>Sign in</h2><p class="mut">Private area. Only the owner's Google account can open it.</p><p><button class="pri" id="in">Sign in with Google</button></p><p id="lmsg" class="err"></p></div>
+<div id="app" hidden>
+ <div class="card"><div class="row"><label>District <select id="dist"></select></label><button id="reload">Refresh from cloud</button><span id="load" class="mut"></span></div></div>
+ <div class="grid" id="kpis"></div>
+ <div class="card" style="margin-top:14px"><h2>Taluka / village summary</h2><div class="row"><select id="sumTal"></select></div><div class="scroll"><table><thead><tr><th>Taluka / Village</th><th>Wells</th></tr></thead><tbody id="sum"></tbody></table></div></div>
+ <div class="card"><h2>Well records</h2>
+  <div class="row"><input id="q" placeholder="Search well no., sheet, village, taluka…"><select id="ft"><option value="">All talukas</option></select><select id="fv"><option value="">All villages</option></select>
+  <button id="csv">Export CSV</button><button id="xls">Export Excel</button></div>
+  <p class="mut" id="cnt"></p><div class="scroll"><table><thead><tr><th>Well</th><th>Sheet</th><th>Taluka</th><th>Village</th><th>Date</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+ <div class="card"><h2>Cloud sync &amp; backup status</h2><div id="status"></div><div id="usage" style="margin-top:10px"></div>
+  <div class="row" style="margin-top:10px"><button id="bk">Download complete backup (JSON)</button><label><input type="checkbox" id="bkf"> include photos / PDFs (large)</label><span id="bkm" class="mut"></span></div></div>
+</div>
+</main>
+<dialog id="dlg"><div class="row"><b id="dt" style="flex:1"></b><button id="dx">Close</button></div><div id="dc"></div></dialog>
+<script src="/cloud-config.js"></script><script src="/cloud/supa.js"></script>
+<script>
+(function(){"use strict";
+var S=window.Supa,$=function(i){return document.getElementById(i)},E=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+var W=[],byTal={},DIST="";
+function show(id,on){$(id).hidden=!on}
+async function boot(){
+  if(!S.configured()){show("login",1);$("lmsg").textContent="Cloud is not configured (cloud-config.js has placeholders).";$("in").disabled=true;return}
+  var f=await S.finishSignIn();if(f.status==="error")$("lmsg").textContent=f.message;
+  var ses=S.session();if(!ses){show("login",1);return}
+  try{if(!(await S.isOwner())){await S.signOut();show("login",1);$("lmsg").textContent="This Google account is not authorised.";return}}
+  catch(e){show("login",1);$("lmsg").textContent=e.offline?"You are offline – the dashboard reads live from the cloud.":e.message;return}
+  show("login",0);show("app",1);show("out",1);$("who").textContent=(ses.user||{}).email||"";load()}
+$("in").onclick=function(){S.signIn(location.origin+location.pathname)};
+$("out").onclick=async function(){await S.signOut();location.reload()};
+$("reload").onclick=load;$("dist").onchange=function(){render();status()};
+async function all(table,q){var o=[],off=0,r;do{r=await S.select(table,q+"&limit=1000&offset="+off);o=o.concat(r);off+=r.length}while(r.length===1000);return o}
+async function load(){
+  $("load").textContent="Loading…";
+  try{W=await all("v_wells","select=district,well_key,well_no,sheet_no,taluka,village,survey_date,record,updated_at&order=well_no.asc");
+    var ds=Array.from(new Set(W.map(function(w){return w.district}))).sort(),cur=$("dist").value;
+    var sd=await all("sync_status","select=district&order=district.asc");sd.forEach(function(x){if(ds.indexOf(x.district)<0)ds.push(x.district)});
+    $("dist").innerHTML='<option value="">All districts</option>'+ds.map(function(d){return"<option>"+E(d)+"</option>"}).join("");$("dist").value=ds.indexOf(cur)>=0?cur:"";
+    $("load").textContent="Loaded "+new Date().toLocaleTimeString();render();status()}
+  catch(e){$("load").textContent="";$("load").innerHTML='<span class="err">'+E(e.message)+"</span>"}}
+function sel(){var d=$("dist").value;return W.filter(function(w){return!d||w.district===d})}
+function render(){
+  var L=sel(),tal={};L.forEach(function(w){var t=w.taluka||"(none)";(tal[t]=tal[t]||{})[w.village||"(none)"]=(tal[t][w.village||"(none)"]||0)+1});byTal=tal;
+  var vill=new Set(L.map(function(w){return w.district+"|"+w.taluka+"|"+w.village}));
+  $("kpis").innerHTML=[["Well records",L.length],["Talukas",Object.keys(tal).length],["Villages",vill.size],["Districts",new Set(L.map(function(w){return w.district})).size]].map(function(k){return'<div class="card kpi"><b>'+k[1]+"</b><span>"+k[0]+"</span></div>"}).join("");
+  var tl=Object.keys(tal).sort();$("sumTal").innerHTML='<option value="">All talukas (totals)</option>'+tl.map(function(t){return"<option>"+E(t)+"</option>"}).join("");
+  $("ft").innerHTML='<option value="">All talukas</option>'+tl.map(function(t){return"<option>"+E(t)+"</option>"}).join("");fv();sumRender();filter()}
+function sumRender(){var t=$("sumTal").value,h="";
+  if(!t)Object.keys(byTal).sort().forEach(function(k){var n=0;for(var v in byTal[k])n+=byTal[k][v];h+="<tr><td><b>"+E(k)+'</b> <span class="mut">('+Object.keys(byTal[k]).length+" villages)</span></td><td>"+n+"</td></tr>"});
+  else Object.keys(byTal[t]||{}).sort().forEach(function(v){h+="<tr><td>"+E(v)+"</td><td>"+byTal[t][v]+"</td></tr>"});$("sum").innerHTML=h}
+$("sumTal").onchange=sumRender;
+function fv(){var t=$("ft").value,vs=new Set();sel().forEach(function(w){if(!t||w.taluka===t)vs.add(w.village||"")});$("fv").innerHTML='<option value="">All villages</option>'+Array.from(vs).sort().map(function(v){return"<option>"+E(v)+"</option>"}).join("")}
+$("ft").onchange=function(){fv();filter()};$("fv").onchange=filter;$("q").oninput=filter;
+var F=[];
+function filter(){var q=$("q").value.trim().toLowerCase(),t=$("ft").value,v=$("fv").value;
+  F=sel().filter(function(w){return(!t||w.taluka===t)&&(!v||w.village===v)&&(!q||[w.well_no,w.sheet_no,w.taluka,w.village,w.survey_date].join(" ").toLowerCase().indexOf(q)>=0)});
+  $("cnt").textContent=F.length+" of "+sel().length+" records";
+  $("rows").innerHTML=F.slice(0,500).map(function(w,i){return'<tr data-i="'+i+'"><td>'+E(w.well_no)+"</td><td>"+E(w.sheet_no)+"</td><td>"+E(w.taluka)+"</td><td>"+E(w.village)+"</td><td>"+E(w.survey_date)+"</td></tr>"}).join("")+(F.length>500?'<tr><td colspan="5" class="mut">Showing first 500 – refine the search or export all.</td></tr>':"")}
+$("rows").onclick=function(e){var tr=e.target.closest("tr[data-i]");if(tr)detail(F[+tr.dataset.i])};
+$("dx").onclick=function(){$("dlg").close()};
+var lab=function(k){return k.replace(/^w_/,"").replace(/_/g," ")};
+async function detail(w){
+  $("dt").textContent="Well No. "+w.well_no+" · Sheet "+w.sheet_no+" · "+w.district;
+  var h='<dl class="kv">',r=w.record||{};Object.keys(r).forEach(function(k){var v=r[k];if(v===""||v==null||typeof v==="object")return;h+="<dt>"+E(lab(k))+"</dt><dd>"+E(/At$/.test(k)&&+v>1e11?new Date(+v).toLocaleString():v)+"</dd>"});h+="</dl><h3>Photographs &amp; files</h3><div id='ff' class='files mut'>Loading…</div>";
+  $("dc").innerHTML=h;$("dlg").showModal();
+  try{var suffix="_"+w.well_key,fs=await S.select("sync_records","district=eq."+encodeURIComponent(w.district)+"&store=eq."+encodeURIComponent("idb:well_inventory_db/files")+"&deleted=eq.false&rkey=like."+encodeURIComponent("w10k_*"+suffix)+"&select=rkey,data");
+    var at=await S.select("sync_records","district=eq."+encodeURIComponent(w.district)+"&store=like."+encodeURIComponent("idb:gsda_fm2_*/atts")+"&deleted=eq.false&select=store,rkey,data");
+    var items=[];fs.forEach(function(f){var b=f.data&&f.data.blob&&f.data.blob.__blob;if(b)items.push({n:(f.rkey.split("_")[1]||"file")+" ("+f.rkey+")",path:b.path,type:b.type,name:f.data.name||f.rkey})});
+    for(var i=0;i<at.length;i++){var a=at[i].data;if(a&&a.wk===w.well_key){var bs=await S.select("sync_records","district=eq."+encodeURIComponent(w.district)+"&store=eq."+encodeURIComponent(at[i].store.replace("/atts","/attb"))+"&rkey=eq."+encodeURIComponent(at[i].rkey)+"&select=data");var bb=bs[0]&&bs[0].data&&bs[0].data.blob&&bs[0].data.blob.__blob;if(bb)items.push({n:a.name||a.id,path:bb.path,type:a.mime||bb.type,name:a.name||a.id})}}
+    if(!items.length){$("ff").textContent="No files stored for this record.";return}
+    var out="";for(var j=0;j<items.length;j++){var it=items[j],u=await S.signedUrl(it.path,600),img=/^image\//.test(it.type||"");
+      out+=img?'<div><a href="'+E(u)+'" target="_blank" rel="noopener"><img alt="" src="'+E(u)+'"></a><br><a href="'+E(u)+'" download="'+E(it.name)+'">Download '+E(it.n)+"</a></div>":'<a href="'+E(u)+'" target="_blank" rel="noopener" download="'+E(it.name)+'">⬇ '+E(it.n)+"</a>"}
+    $("ff").className="files thumbs";$("ff").innerHTML=out}catch(e){$("ff").innerHTML='<span class="err">'+E(e.message)+"</span>"}}
+function rowsOut(){return[["District","Taluka","Village","Well No","Sheet No","Date"]].concat(F.map(function(w){return[w.district,w.taluka,w.village,w.well_no,w.sheet_no,w.survey_date]}))}
+function dl(blob,name){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},15000)}
+$("csv").onclick=function(){var t=rowsOut().map(function(r){return r.map(function(c){return'"'+String(c==null?"":c).replace(/"/g,'""')+'"'}).join(",")}).join("\r\n");dl(new Blob(["\ufeff"+t],{type:"text/csv;charset=utf-8"}),"wells-"+new Date().toISOString().slice(0,10)+".csv")};
+$("xls").onclick=function(){var t="<html><head><meta charset='utf-8'></head><body><table border='1'>"+rowsOut().map(function(r,i){return"<tr>"+r.map(function(c){return(i?"<td>":"<th>")+E(c)+(i?"</td>":"</th>")}).join("")+"</tr>"}).join("")+"</table></body></html>";dl(new Blob([t],{type:"application/vnd.ms-excel;charset=utf-8"}),"wells-"+new Date().toISOString().slice(0,10)+".xls")};
+async function status(){
+  try{var ss=await all("sync_status","select=*&order=updated_at.desc"),d=$("dist").value;ss=ss.filter(function(s){return!d||s.district===d});
+    $("status").innerHTML=ss.length?'<table><thead><tr><th>District</th><th>Device</th><th>Last sync</th><th>Pending</th><th>Errors</th></tr></thead><tbody>'+ss.map(function(s){return"<tr><td>"+E(s.district)+"</td><td>"+E(s.device_id)+"</td><td>"+(s.last_sync_at?new Date(s.last_sync_at).toLocaleString():"—")+"</td><td>"+s.pending+"</td><td>"+(s.last_error?'<span class="err">'+E(s.last_error)+"</span>":"none")+"</td></tr>"}).join("")+"</tbody></table>":'<span class="mut">No device has synced yet.</span>';
+    var u=await S.rpc("storage_usage",{}),b=0,n=0;u.forEach(function(x){if(!d||x.district===d){b+=+x.bytes;n+=+x.files}});var cap=1024*1024*1024;
+    $("usage").innerHTML="Files: <b>"+n+"</b> · "+(b/1048576).toFixed(1)+' MB used of 1 GB (Free plan)<div class="bar"><i style="width:'+Math.min(100,b/cap*100)+'%"></i></div>'}
+  catch(e){$("status").innerHTML='<span class="err">'+E(e.message)+"</span>"}}
+$("bk").onclick=async function(){var b=$("bk");b.disabled=true;$("bkm").textContent="Preparing…";
+  try{var d=$("dist").value,q="select=*&order=rev.asc"+(d?"&district=eq."+encodeURIComponent(d):""),recs=await all("sync_records",q),files=await all("sync_files",d?"select=*&district=eq."+encodeURIComponent(d):"select=*");
+    var out={app:"gsda-cloud-backup",created:new Date().toISOString(),district:d||"ALL",records:recs,files:files};
+    if($("bkf").checked){for(var i=0;i<files.length;i++){$("bkm").textContent="Downloading file "+(i+1)+" of "+files.length;var bl=await S.download(files[i].path);files[i].b64=await new Promise(function(res){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1])};r.readAsDataURL(bl)})}}
+    dl(new Blob([JSON.stringify(out)],{type:"application/json"}),"gsda-cloud-backup-"+(d||"all")+"-"+new Date().toISOString().slice(0,10)+".json");$("bkm").textContent="Backup downloaded ("+recs.length+" records, "+files.length+" files)"}
+  catch(e){$("bkm").textContent="Failed: "+e.message}finally{b.disabled=false}};
+boot();
+})();
+</script></body></html>
