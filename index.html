@@ -534,6 +534,9 @@ i.p1{background:#ff6a00}i.p2{background:#007aff}i.p3{background:#34c759}
 .ihd h2{margin:0}
 .rpgb{display:inline-block;margin:0!important;padding:5px 14px!important;font-size:12px!important;font-weight:700;letter-spacing:.02em;background:color-mix(in srgb,#ff3b30 14%,transparent)!important;color:#ff3b30!important;border:1.5px solid color-mix(in srgb,#ff3b30 35%,transparent)!important;border-radius:999px;flex-shrink:0}
 .req{color:#ff3b30}
+.w_err{box-shadow:0 0 0 2px #ff3b30!important;border-radius:10px}
+.wfe{display:block;color:#ff3b30;font-size:13px;margin-top:4px}
+.wchk{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:6px}.wchk input{width:auto;margin:0}
 .wic{background:var(--card);border-radius:16px;padding:16px;margin-top:14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
 .wic h4{margin:0 0 4px;font-size:14px;letter-spacing:.02em;text-transform:uppercase;color:var(--ac)}
 .wic label{display:block;font-size:13px;color:var(--mu);margin:12px 0 6px}
@@ -763,14 +766,6 @@ i.p1{background:#ff6a00}i.p2{background:#007aff}i.p3{background:#34c759}
 <button onclick="confirmReset('top')">Reset</button>
 </div>
 <div class="card">
-<h2>Lithological Section Diagram</h2>
-<label for="wd">Total well depth (m) – optional (needed to draw the section)</label><input id="wd" type="number" inputmode="decimal" step="any">
-<div id="lsd"></div>
-<small id="lsdNote"></small>
-<button type="button" id="lsdFull" onclick="lsdZoom()" hidden>View diagram full size</button>
-<small>Drawn to scale from the Calculator values (diameter, depth) and the linked 10K record (lining, parapet, DWL, pump, inflow zones, lithology). Depths are in m below ground level.</small>
-</div>
-<div class="card">
 <h2>Section E – Cropping &amp; water application</h2>
 <input id="lh" type="hidden">
 <div id="seasons"></div>
@@ -783,6 +778,14 @@ i.p1{background:#ff6a00}i.p2{background:#007aff}i.p3{background:#34c759}
 <div class="row"><span>13. Quantity pumped (m³) = (discharge × pumping hours)</span><b id="c13">–</b></div>
 <div class="sc"><table id="dtab"><thead><tr><th>Season</th><th>Pump discharge (m³/hr)</th><th>Pumping hrs/day (hr)</th><th>Operating days (days)</th><th>GW applied (m³)</th><th>GW applied (Ham)</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
 <button onclick="confirmReset('all')">Reset all</button>
+</div>
+<div class="card">
+<h2>Lithological Section Diagram</h2>
+<label for="wd">Total well depth (m) – optional (needed to draw the section)</label><input id="wd" type="number" inputmode="decimal" step="any">
+<div id="lsd"></div>
+<small id="lsdNote"></small>
+<button type="button" id="lsdFull" onclick="lsdZoom()" hidden>View diagram full size</button>
+<small>Drawn to scale from the Calculator values (diameter, depth) and the linked 10K record (lining, parapet, DWL, pump, inflow zones, lithology). Depths are in m below ground level.</small>
 </div>
 <div class="card"><h2>Save &amp; share</h2>
 <label for="hn">Name this calculation <span style="color:#ff3b30">*</span></label><input id="hn" type="text" placeholder="Required – e.g. village / well name" required><small id="lkNote" class="cnw" hidden></small>
@@ -1097,7 +1100,7 @@ window.lsdBuild=function(o){
  infl.forEach(d=>{const y=Y(d);g+='<line x1="'+(xc-4)+'" y1="'+y.toFixed(1)+'" x2="'+(wr+1)+'" y2="'+y.toFixed(1)+'" stroke="#fff" stroke-width="5"/><polygon points="'+(wr-10)+","+y+" "+(wr+1)+","+(y-4.2)+" "+(wr+1)+","+(y+4.2)+'" fill="#fff" stroke="#fff" stroke-width="2.4"/>'+Ln(xc-4,y,wr,y,1.5)+head(wr-10,y,-1,11,3.6)});
  /* pipe & pump */
  const pumpType=inv?String(inv.w_pumpType||"Submersible"):"";
- let setD=inv?num(inv.w_setW):NaN;if(!isFinite(setD)&&inv&&inv.w_depth!==""&&isFinite(num(inv.w_depth)))setD=num(inv.w_depth)-.5;
+ let setD=inv?num(inv.w_setW):NaN;if(!isFinite(setD)&&inv&&inv.w_depth!==""&&isFinite(num(inv.w_depth)))setD=num(inv.w_depth)-.3;
  if(inv&&!(setD>0&&setD<=D))setD=NaN;
  const pipeX=wl+ww*.32,pwid=9,yPT=yGL-phPx-16,xOut=wr+18;
  const delDia=inv?num(inv.w_deliveryDia):NaN;
@@ -1825,8 +1828,8 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
 <label>District</label><input id="w_district" type="text" value="Buldhana" autocomplete="off">
 <label>Watershed Name</label><input id="w_ws" type="text" placeholder="Auto-filled from Village Details" autocomplete="off">
 <small id="w_vdMsg" class="cnm"></small>
-<label>Quadrant</label><input id="w_quad" type="text" autocomplete="off">
-<label>Survey Number</label><input id="w_survey" type="text" autocomplete="off">
+<label>Quadrant <span class="req">*</span></label><input id="w_quad" type="text" autocomplete="off" autocapitalize="characters" maxlength="4" placeholder="e.g. A-2">
+<label>Survey Number <span class="req">*</span></label><input id="w_survey" type="text" autocomplete="off">
 </div>
 
 <div class="wic" id="sec_cmd"><h4>3. Command Area of Surface Water Reservoir</h4>
@@ -1843,12 +1846,13 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
 <label>Owner's Name and Address</label><textarea id="w_ownerAddr" rows="2"></textarea>
 <label>Year of Construction</label><input id="w_yearBuilt" type="text" placeholder="– (baseline)" autocomplete="off">
 <label for="w_mpSel">Measuring Point</label><select id="w_mpSel"><option value="PP due North">PP due North</option><option value="PP due South">PP due South</option><option value="PP due East">PP due East</option><option value="PP due West">PP due West</option><option value="__other__">Other</option></select><input id="w_mpOth" type="text" placeholder="Enter measuring point" hidden autocomplete="off" style="margin-top:8px"><input id="w_mp" type="hidden" value="PP due North">
-<label>Height of Parapet (m)</label><input id="w_parapet" type="number" inputmode="decimal">
-<div class="wig3"><div><label>Top dia. (m)</label><input id="w_diaTop" type="number" inputmode="decimal"></div><div><label>Bottom dia. (m)</label><input id="w_diaBot" type="number" inputmode="decimal"></div><div><label>Effective dia. (m)</label><input id="w_diaEff" type="text" readonly></div></div>
+<label>Height of Parapet (m) <span class="req">*</span></label><input id="w_parapet" type="number" inputmode="decimal">
+<div class="wig3"><div><label>Top dia. (m)</label><input id="w_diaTop" type="number" inputmode="decimal"></div><div><label>Bottom dia. (m)</label><input id="w_diaBot" type="number" inputmode="decimal"></div><div><label>Effective dia. (m) <span class="req">*</span></label><input id="w_diaEff" type="text" inputmode="decimal" readonly></div></div>
+<label class="wchk"><input type="checkbox" id="w_diaEffChk"> Enter Effective Diameter manually</label><input id="w_diaEffManual" type="hidden" value="">
 <label>Lining</label><select id="w_lining"><option>RCC</option><option>BRICK</option><option>STONE</option><option>RCC + BRICK</option><option>RCC + STONE</option><option>STONE + BRICK</option><option>Not Constructed</option></select>
-<label>Depth of Lining (m)</label><input id="w_liningDepth" type="number" inputmode="decimal">
+<label>Depth of Lining (m) <span class="req">*</span></label><input id="w_liningDepth" type="number" inputmode="decimal">
 <label>Condition of Well</label><select id="w_cond"><option>Good</option><option>Fair</option><option>Poor</option><option>Damaged</option><option>Abandoned</option></select>
-<label>Depth of Well (m)</label><input id="w_depth" type="number" inputmode="decimal">
+<label>Depth of Well (m) <span class="req">*</span></label><input id="w_depth" type="number" inputmode="decimal">
 <label>Depth of Inwell Borehole from Bottom of Well (m)</label><input id="w_inwell" type="text" inputmode="decimal" value="-" autocomplete="off">
 <label>Total Depth of Dug Cum Borewell (m) = Well Depth + Inwell Borehole Depth</label><input id="w_totalDepth" type="text" value="-" readonly>
 </div>
@@ -1856,17 +1860,17 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
 <div class="wic" id="sec_pump"><h4>5. Pumping Details</h4>
 <label>Pump Type</label><select id="w_pumpType"><option>Monoblock</option><option selected>Submersible</option></select>
 <label>Mode of Power</label><select id="w_power"><option selected>Electric</option><option>Solar</option></select>
-<label>HP of Pump</label><select id="w_hp"><option>3 HP</option><option selected>5 HP</option><option>7 HP</option><option>10 HP</option></select>
-<label>Pump Discharge (m³/hr)</label><input id="w_disch" type="number" inputmode="decimal">
+<label>HP of Pump</label><select id="w_hpSel"><option>3 HP</option><option selected>5 HP</option><option>7 HP</option><option>10 HP</option><option value="__other__">Other</option></select><input id="w_hpOth" type="text" placeholder="Enter pump HP (e.g. 12 HP)" hidden autocomplete="off" style="margin-top:8px"><input id="w_hp" type="hidden" value="5 HP">
+<label>Pump Discharge (m³/hr) <span class="req">*</span></label><input id="w_disch" type="number" inputmode="decimal">
 <label>Method Used for Discharge Measurement</label><select id="w_dischMethod"><option selected>Reported</option><option>Volumetric</option></select>
-<label>C.4 Pump Setting (Well Depth &minus; 0.50 m)</label>
-<div class="wig2"><b></b><b>Winter</b><b>Summer</b><span>m.bgl</span><input id="w_setW" type="text" readonly><input id="w_setS" type="text" readonly></div>
-<label>C.5 Depth of Pump Inlet (Well Depth &minus; 0.50 m)</label>
-<div class="wig2"><b></b><b>Winter</b><b>Summer</b><span>m.bgl</span><input id="w_inletW" type="text" readonly><input id="w_inletS" type="text" readonly></div>
+<label>C.4 Pump Setting (default: Well Depth &minus; 0.30 m, editable)</label>
+<div class="wig2"><b></b><b>Winter</b><b>Summer</b><span>m.bgl</span><input id="w_setW" type="text" inputmode="decimal" autocomplete="off"><input id="w_setS" type="text" inputmode="decimal" autocomplete="off"></div>
+<label>C.5 Depth of Pump Inlet (default: Well Depth &minus; 0.30 m, editable)</label>
+<div class="wig2"><b></b><b>Winter</b><b>Summer</b><span>m.bgl</span><input id="w_inletW" type="text" inputmode="decimal" autocomplete="off"><input id="w_inletS" type="text" inputmode="decimal" autocomplete="off"></div>
 <label>C.6 Pipe Sizes</label>
 <div class="wig2"><b></b><b>Suction</b><b>Delivery</b><span>Pipe (inch)</span><input id="w_suctionDia" type="text" inputmode="decimal" value="2&quot;" autocomplete="off"><input id="w_deliveryDia" type="text" inputmode="decimal" value="2.5&quot;" autocomplete="off"></div>
 <label>Type of Delivery Pipe</label><select id="w_delPipe"><option selected>HDPE</option><option>PVC</option><option>GI</option><option>Lay-flat</option></select>
-<label>DWL (m)</label><input id="w_dwl" type="number" inputmode="decimal">
+<label>DWL (m) <span class="req">*</span></label><input id="w_dwl" type="number" inputmode="decimal">
 <div class="wig2"><b></b><b>Winter</b><b>Summer</b>
 <span>SWL (m)</span><input id="w_swlw" type="number" inputmode="decimal"><input id="w_swls" type="number" inputmode="decimal">
 <span>PWL (m)</span><input id="w_pwlw" type="number" inputmode="decimal"><input id="w_pwls" type="number" inputmode="decimal">
@@ -2028,8 +2032,17 @@ function fmtInch(el){const v=inchRaw(el.value);el.value=v!==""?v+'"':""}
  el.addEventListener("blur",()=>fmtInch(el))});
 function cmdToggle(){const on=g("w_cmdYN").value==="Yes";["w_resName","w_resType","w_resDist","w_canalName","w_canalDist","w_canalOp"].forEach(id=>g(id).disabled=!on)}
 g("w_cmdYN").addEventListener("change",cmdToggle);
-function pumpCalc(){const d=parseFloat(g("w_depth").value),v=isFinite(d)?(d-0.5).toFixed(2)+" m.bgl":"";["w_setW","w_setS","w_inletW","w_inletS"].forEach(id=>g(id).value=v)}
+const PUMPF=["w_setW","w_setS","w_inletW","w_inletS"];let lastDepth=NaN;
+function pumpAuto(d){return isFinite(d)?(Math.round((d-0.3)*100)/100).toFixed(2)+" m.bgl":""}
+function pumpNum(v){const m=/-?\d*\.?\d+/.exec(String(v==null?"":v));return m?Math.round(parseFloat(m[0])*100)/100:NaN}
+/* default = Well Depth - 0.30 m; a value the user typed is kept, an automatic value follows the depth */
+function pumpLoadSync(){lastDepth=parseFloat(g("w_depth").value)}
+function pumpCalc(){const d=parseFloat(g("w_depth").value),prev=pumpNum(pumpAuto(lastDepth)),nw=pumpAuto(d);
+ PUMPF.forEach(id=>{const el=g(id),cur=String(el.value).trim();if(cur===""||(isFinite(prev)&&pumpNum(cur)===prev))el.value=nw});lastDepth=d}
 g("w_depth").addEventListener("input",pumpCalc);
+PUMPF.forEach(id=>{const el=g(id);el.addEventListener("input",()=>{el.value=el.value.replace(/[^0-9.]/g,"")});
+ el.addEventListener("focus",()=>{el.value=String(el.value).replace(/\s*m\.bgl\s*$/i,"")});
+ el.addEventListener("blur",()=>{const n=pumpNum(el.value);el.value=isFinite(n)?n.toFixed(2)+" m.bgl":""})});
 function fluctCalc(){const a=parseFloat(g("w_swlw").value),b=parseFloat(g("w_swls").value);
  if(isFinite(a)&&isFinite(b)){let v=Math.round((a-b)*100)/100;if(v===0)v=0;g("w_fluct").value=v+" m"}else g("w_fluct").value=""}
 g("w_swlw").addEventListener("input",fluctCalc);g("w_swls").addEventListener("input",fluctCalc);
@@ -2038,7 +2051,7 @@ function totalCalc(){const d=g("w_depth").value,i=g("w_inwell").value;g("w_total
 g("w_depth").addEventListener("input",totalCalc);g("w_inwell").addEventListener("input",totalCalc);
 g("w_inwell").addEventListener("focus",()=>{if(g("w_inwell").value.trim()==="-")g("w_inwell").select()});
 g("w_inwell").addEventListener("blur",()=>{if(g("w_inwell").value.trim()==="")g("w_inwell").value="-";totalCalc()});
-function refreshAuto(){cmdToggle();pumpCalc();fluctCalc();totalCalc();fmtInch(g("w_suctionDia"));fmtInch(g("w_deliveryDia"))}
+function refreshAuto(){cmdToggle();pumpLoadSync();pumpCalc();fluctCalc();totalCalc();fmtInch(g("w_suctionDia"));fmtInch(g("w_deliveryDia"))}
 function compatLoad(s){if(s.w_district==null)g("w_district").value=window.__PF?__PF.district():"Buldhana";
  if(!String(g("w_inwell").value).trim())g("w_inwell").value="-";
  if(!g("w_dischMethod").value)g("w_dischMethod").value="Reported";if(!g("w_delPipe").value)g("w_delPipe").value="HDPE";
@@ -2053,14 +2066,17 @@ function compatLoad(s){if(s.w_district==null)g("w_district").value=window.__PF?_
 refreshWD();
 
 /* ---------- effective diameter ---------- */
-function diaEff(){const t=parseFloat(g("w_diaTop").value),b=parseFloat(g("w_diaBot").value);g("w_diaEff").value=(isFinite(t)&&isFinite(b))?String(Math.round((t+b)/2*1000)/1000):""}
+function diaEff(){const man=g("w_diaEffManual").value==="1",el=g("w_diaEff");g("w_diaEffChk").checked=man;el.readOnly=!man;
+ if(man)return;const t=parseFloat(g("w_diaTop").value),b=parseFloat(g("w_diaBot").value);el.value=(isFinite(t)&&isFinite(b))?String(Math.round((t+b)/2*1000)/1000):""}
 g("w_diaTop").addEventListener("input",diaEff);g("w_diaBot").addEventListener("input",diaEff);
+g("w_diaEffChk").addEventListener("change",()=>{g("w_diaEffManual").value=g("w_diaEffChk").checked?"1":"";diaEff();if(g("w_diaEffChk").checked)g("w_diaEff").focus();saveDraft()});
+g("w_diaEff").addEventListener("input",()=>{if(g("w_diaEffManual").value==="1")g("w_diaEff").value=g("w_diaEff").value.replace(/[^0-9.]/g,"")});
 
 /* ---------- crop rows (crop, area, waterings) ---------- */
 const SEASONS=[["k","Kharif season"],["r","Rabi season"],["s","Summer season"]];
-function cropRow(crop,area,wat){const d=document.createElement("div");d.className="wcrow";
- d.innerHTML='<div class="wcn"><b class="wc-sn"></b><div class="wcg3"><input type="text" placeholder="Crop name" class="wc-n"><input type="number" inputmode="decimal" placeholder="Cultivable area (ha)" class="wc-a"><input type="number" inputmode="decimal" placeholder="No. of waterings" class="wc-w" min="1" max="10"></div></div><button type="button" class="wc-rm">Remove</button>';
- d.querySelector(".wc-n").value=crop||"";d.querySelector(".wc-a").value=area||"";d.querySelector(".wc-w").value=wat||"";
+function cropRow(crop,area,wat,irr){const d=document.createElement("div");d.className="wcrow";
+ d.innerHTML='<div class="wcn"><b class="wc-sn"></b><div class="wcg3"><input type="text" placeholder="Crop name" class="wc-n"><input type="number" inputmode="decimal" placeholder="Cultivable area (ha)" class="wc-a"><input type="number" inputmode="decimal" placeholder="No. of waterings" class="wc-w" min="1" max="10"><select class="wc-i" style="grid-column:1/-1"><option value="">Irrigation type</option><option>Flood</option><option>Sprinkler</option><option>Drip</option></select></div></div><button type="button" class="wc-rm">Remove</button>';
+ d.querySelector(".wc-n").value=crop||"";d.querySelector(".wc-a").value=area||"";d.querySelector(".wc-w").value=wat||"";d.querySelector(".wc-i").value=irr||"";
  d.querySelector(".wc-rm").onclick=()=>{d.remove();renumAll();saveDraft()};return d}
 function renumAll(){SEASONS.forEach(([k])=>{const b=g("wcbox_"+k);if(b)[...b.children].forEach((r,i)=>{const n=r.querySelector(".wc-sn");if(n)n.textContent=(i+1)+"."})})}
 function buildCrops(data){g("w_crops").innerHTML="";
@@ -2068,8 +2084,8 @@ function buildCrops(data){g("w_crops").innerHTML="";
   const box=document.createElement("div");box.id="wcbox_"+k;wrap.append(box);
   const add=document.createElement("button");add.type="button";add.className="wcadd";add.textContent="+ Add crop";add.onclick=()=>{box.append(cropRow());renumAll();saveDraft()};wrap.append(add);
   g("w_crops").append(wrap);
-  const rows=(data&&data[k])||[["","",""]];rows.forEach(r=>box.append(cropRow(r[0],r[1],r[2])))});renumAll()}
-function readCrops(){const out={};SEASONS.forEach(([k])=>{out[k]=[...g("wcbox_"+k).children].map(r=>[r.querySelector(".wc-n").value.trim(),r.querySelector(".wc-a").value.trim(),r.querySelector(".wc-w").value.trim()]).filter(r=>r[0]||r[1]||r[2])});return out}
+  const rows=(data&&data[k])||[["","",""]];rows.forEach(r=>box.append(cropRow(r[0],r[1],r[2],r[3])))});renumAll()}
+function readCrops(){const out={};SEASONS.forEach(([k])=>{out[k]=[...g("wcbox_"+k).children].map(r=>[r.querySelector(".wc-n").value.trim(),r.querySelector(".wc-a").value.trim(),r.querySelector(".wc-w").value.trim(),r.querySelector(".wc-i").value]).filter(r=>r[0]||r[1]||r[2]||r[3])});return out}
 buildCrops(null);
 
 /* ---------- depth of inflow (multiple) ---------- */
@@ -2203,7 +2219,7 @@ async function geoSavePhoto(){if(!geoPendingBlob||!geoSlot)return;const slot=geo
 const FIELDS=["w_no","w_sheet","w_topo","w_date","w_time","w_type","w_lat","w_lon","w_lat1","w_lat2","w_lat3","w_lon1","w_lon2","w_lon3","w_alt","w_tal","w_quad","w_survey","w_gp","w_district","w_ws",
  "w_geoName","w_geoNameOther","w_desig","w_desigOther","w_project",
  "w_cmdYN","w_resName","w_resType","w_resDist","w_canalName","w_canalDist","w_canalOp","w_suctionDia","w_ownerAddr","w_yearBuilt","w_mp","w_parapet","w_diaTop","w_diaBot","w_diaEff","w_lining","w_liningDepth","w_cond","w_depth",
- "w_pumpType","w_power","w_hp","w_disch","w_deliveryDia","w_dwl","w_swlw","w_swls","w_pwlw","w_pwls","w_hrw","w_hrs","w_landHa",
+ "w_pumpType","w_power","w_hp","w_setW","w_setS","w_inletW","w_inletS","w_diaEffManual","w_disch","w_deliveryDia","w_dwl","w_swlw","w_swls","w_pwlw","w_pwls","w_hrw","w_hrs","w_landHa",
  "w_geol","w_litho","w_wtype2","w_use","w_owner","w_dist2","w_obs","w_inwell","w_totalDepth","w_dischMethod","w_delPipe"].concat(window.__PF?["w_census","w_verName"]:[]);
 let editingKey=null,sessionKey=null,draftTimer=null;
 /* ---------- Measuring Point dropdown (w_mp stays the stored value) ---------- */
@@ -2215,15 +2231,30 @@ function mpSync(){const v=g("w_mp").value,sel=g("w_mpSel"),oth=g("w_mpOth");
 function mpPick(){const sel=g("w_mpSel"),oth=g("w_mpOth");
  if(sel.value==="__other__"){oth.hidden=false;g("w_mp").value=oth.value.trim()}else{oth.hidden=true;g("w_mp").value=sel.value}}
 g("w_mpSel").addEventListener("change",mpPick);
+/* ---------- HP of Pump dropdown with "Other" (w_hp stays the stored value) ---------- */
+const HPO=["3 HP","5 HP","7 HP","10 HP"];
+function hpSync(){const v=g("w_hp").value,sel=g("w_hpSel"),oth=g("w_hpOth");
+ if(v===""){sel.value="5 HP";g("w_hp").value="5 HP";oth.hidden=true;oth.value=""}
+ else if(HPO.indexOf(v)>=0){sel.value=v;oth.hidden=true;oth.value=""}
+ else{sel.value="__other__";oth.hidden=false;oth.value=v}}
+function hpOther(){let v=g("w_hpOth").value.trim();if(/^\d+(\.\d+)?$/.test(v))v+=" HP";g("w_hp").value=v}
+g("w_hpSel").addEventListener("change",()=>{const sel=g("w_hpSel"),oth=g("w_hpOth");
+ if(sel.value==="__other__"){oth.hidden=false;hpOther();oth.focus()}else{oth.hidden=true;oth.value="";g("w_hp").value=sel.value}saveDraft()});
+g("w_hpOth").addEventListener("input",hpOther);
+/* ---------- Quadrant: letter + automatic dash + number (A-2, E-1) ---------- */
+function quadFmt(v,del){const raw=String(v==null?"":v).toUpperCase().replace(/[^A-Z0-9]/g,""),l=/^[A-Z]/.exec(raw);if(!l)return"";
+ const d=raw.slice(1).replace(/\D/g,"").slice(0,2);if(del&&!d)return"";return l[0]+"-"+d}
+g("w_quad").addEventListener("input",e=>{g("w_quad").value=quadFmt(g("w_quad").value,/^delete/.test(e.inputType||""))});
+function quadLoad(v){const t=String(v==null?"":v).trim();return /^[A-Za-z]\s*-?\s*\d{1,2}$/.test(t)?quadFmt(t):t}
 g("w_mpOth").addEventListener("input",()=>{g("w_mp").value=g("w_mpOth").value.trim()});
 function snap(){const o={};FIELDS.forEach(id=>o[id]=g(id).value);o.w_village=VS.value==="__other__"?g("w_vilOther").value.trim():VS.value;o.w_vilRaw=VS.value;o.w_suctionDia=inchRaw(g("w_suctionDia").value);o.w_deliveryDia=inchRaw(g("w_deliveryDia").value);o.crops=readCrops();o.inflows=readInflows();o.sketch=sketchDataUrl;return o}
 function saveDraft(){clearTimeout(draftTimer);draftTimer=setTimeout(()=>{jset(DK,{editingKey:editingKey,sessionKey:sessionKey,s:snap(),at:Date.now()})},300)}
-g("wiPg").addEventListener("input",e=>{if(e.target.closest("#wiPg"))saveDraft()});
+g("wiPg").addEventListener("input",e=>{if(e.target.closest("#wiPg"))saveDraft();const t=e.target;if(t.classList&&t.classList.contains("w_err")){t.classList.remove("w_err");const n=t.nextElementSibling;if(n&&n.classList.contains("wfe"))n.remove()}});
 g("wiPg").addEventListener("change",e=>{if(e.target.closest("#wiPg"))saveDraft()});
 
 /* ---------- save / load / list ---------- */
 function keyOf(){return (g("w_no").value||"?")+"_"+(g("w_sheet").value||"").trim().toUpperCase()}
-async function applySnap(s){if(window.__PF)__PF.snapOpts(s);FIELDS.forEach(id=>{g(id).value=s[id]!=null?s[id]:""});mpSync();
+async function applySnap(s){if(window.__PF)__PF.snapOpts(s);FIELDS.forEach(id=>{g(id).value=s[id]!=null?s[id]:""});g("w_quad").value=quadLoad(g("w_quad").value);mpSync();hpSync();
  g("w_geoNameOther").hidden=g("w_geoName").value!=="__other__";g("w_desigOther").hidden=g("w_desig").value!=="__other__";
  vdLock=true;TS.dispatchEvent(new Event("change"));vdLock=false;
  if(s.w_vilRaw==="__other__"){VS.value="__other__";g("w_vilOther").hidden=false;g("w_vilOther").value=s.w_village||""}else{VS.value=s.w_vilRaw||s.w_village||""}
@@ -2239,7 +2270,7 @@ function blankForm(){editingKey=null;sessionKey="new_"+Date.now();
  if(window.__PF)__PF.blank();g("w_geoName").value=window.__PF?__PF.geoSel():(window.__BP?__BP.pick("w_geoName","geo"):"Abhijit Gajananrao Thakare");g("w_geoNameOther").hidden=true;g("w_geoNameOther").value="";
  g("w_desig").value=window.__PF?__PF.desigSel():(window.__BP?__BP.pick("w_desig","desig"):"Assistant Geologist");g("w_desigOther").hidden=true;g("w_desigOther").value="";
  g("w_project").value="1:10K";g("w_deliveryDia").value="2.5";g("w_suctionDia").value="2";g("w_inwell").value="-";g("w_dischMethod").value="Reported";g("w_delPipe").value="HDPE";g("w_cmdYN").value="No";refreshAuto();g("w_district").value=window.__PF?__PF.district():"Buldhana";g("w_vdMsg").textContent="";refreshWD();
- g("w_mp").value="PP due North";mpSync();g("w_geol").value="Deccan Basaltic";g("w_lining").value="RCC";g("w_cond").value="Good";g("w_pumpType").value="Submersible";g("w_power").value="Electric";g("w_hp").value="5 HP";g("w_wtype2").value="DW";g("w_use").value="Irrigation";
+ g("w_mp").value="PP due North";mpSync();g("w_geol").value="Deccan Basaltic";g("w_lining").value="RCC";g("w_cond").value="Good";g("w_pumpType").value="Submersible";g("w_power").value="Electric";g("w_hp").value="5 HP";hpSync();g("w_wtype2").value="DW";g("w_use").value="Irrigation";
  buildCrops(null);buildInflows(null);strokes=[];scl=1;panx=0;pany=0;applyT();redraw();sketchDataUrl=null;g("w_skMsg").textContent="";diaEff();
  SLOTS.forEach(slot=>{if(photoBlob[slot])URL.revokeObjectURL(photoBlob[slot].url);photoBlob[slot]=null;renderPhotoBox(slot)});
  g("w_saveMsg").textContent="";g("w_vMsg").textContent="";g("w_photoMsg").textContent="";
@@ -2271,7 +2302,21 @@ g("w_saveBtn").onclick=async()=>{const miss=[];
  if(!g("w_no").value)miss.push("Well No.");if(!g("w_sheet").value.trim())miss.push("10K Sheet No.");if(!g("w_tal").value)miss.push("Taluka");
  const vill=VS.value==="__other__"?g("w_vilOther").value.trim():VS.value;if(!vill)miss.push("Village");
  if(!g("w_date").value)miss.push("Date");
- if(miss.length){g("w_vMsg").textContent="Please fill: "+miss.join(", ")+".";g("w_vMsg").scrollIntoView({behavior:"smooth",block:"center"});return}
+ /* mandatory 10K fields */
+ document.querySelectorAll("#wiPg .w_err").forEach(e=>e.classList.remove("w_err"));document.querySelectorAll("#wiPg .wfe").forEach(e=>e.remove());
+ const bad=[],nOK=v=>String(v).trim()!==""&&isFinite(Number(v));
+ const flag=(id,label,msg)=>{bad.push(label);const el=g(id);if(!el)return;el.classList.add("w_err");const m=document.createElement("small");m.className="wfe";m.textContent=msg;el.insertAdjacentElement("afterend",m)};
+ const qv=g("w_quad").value.trim();
+ if(!qv)flag("w_quad","Quadrant","Quadrant is required (e.g. A-2).");else if(!/^[A-Z]-\d{1,2}$/.test(qv))flag("w_quad","Quadrant","Quadrant must be a letter and a number, e.g. A-2.");
+ if(!g("w_survey").value.trim())flag("w_survey","Survey Number","Survey Number is required.");
+ if(!nOK(g("w_parapet").value))flag("w_parapet","Height of Parapet","Height of Parapet is required (enter 0 if none).");
+ if(!nOK(g("w_diaEff").value))flag("w_diaEff","Diameter","Diameter is required: enter Top and Bottom dia., or tick manual Effective dia.");
+ if(!nOK(g("w_liningDepth").value))flag("w_liningDepth","Depth of Lining","Depth of Lining is required (enter 0 if none).");
+ if(!nOK(g("w_depth").value))flag("w_depth","Depth of Well","Depth of Well is required.");
+ if(!nOK(g("w_disch").value))flag("w_disch","Pump Discharge","Pump Discharge is required.");
+ if(!nOK(g("w_dwl").value))flag("w_dwl","DWL","DWL is required.");
+ if(miss.length||bad.length){const all=miss.concat(bad);g("w_vMsg").textContent="Please fill: "+all.join(", ")+".";
+  const first=document.querySelector("#wiPg .w_err");(first||g("w_vMsg")).scrollIntoView({behavior:"smooth",block:"center"});return}
  const badC=[["lat","Latitude"],["lon","Longitude"]].filter(([k])=>{const a=g("w_"+k+"1").value,b=g("w_"+k+"2").value,c=g("w_"+k+"3").value;return(a||b||c)&&!(a.length==2&&b.length==3&&c.length==3)}).map(x=>x[1]);
  if(badC.length){g("w_vMsg").textContent=badC.join(" and ")+" must be entered as 2 | 3 | 3 digits (e.g. 19 | 232 | 659).";g("w_vMsg").scrollIntoView({behavior:"smooth",block:"center"});return}
  g("w_vMsg").textContent="";
@@ -2291,10 +2336,11 @@ function transferCore(r,key){const map={dia:r.w_diaEff,q:r.w_disch,wd:r.w_depth,
  const crops=r.crops||{};SEASONS.forEach(([k])=>{const rows=(crops[k]||[]).filter(x=>x[0]||x[1]);if(!rows.length)return;
   const tb=document.getElementById("tb"+k).tBodies[0];tb.innerHTML="";rows.forEach(()=>{if(typeof addRow==="function")addRow(k)});
   [...tb.rows].forEach((tr,i)=>{const row=rows[i];tr.cells[0].querySelector("input").value=row[0]||"";tr.cells[1].querySelector("input").value=row[1]||"";
+   {const ci={Flood:2,Sprinkler:3,Drip:4}[row[3]];if(ci&&row[1])tr.cells[ci].querySelector("input").value=row[1]}
    const w=Math.max(1,Math.min(10,Math.round(parseFloat(row[2])||1)));tr.cells[5].querySelector("select").value=String(w);tr.cells[6].querySelector("select").value="0.0635"})});
  if(typeof calcE==="function")calcE();if(typeof calc==="function")calc();
  document.getElementById("q").dispatchEvent(new Event("change",{bubbles:true}));
- wiClose();if(typeof tab==="function")tab(0);if(window.toast)toast("Values transferred to the calculator. Crop area was copied to Cultivated (Ha); irrigation-type areas were left blank.")}
+ wiClose();if(typeof tab==="function")tab(0);if(window.toast)toast("Values transferred to the calculator. Crop area was copied to Cultivated (Ha) and to the matching Flood / Sprinkler / Drip column; rows with no irrigation type were left blank there.")}
 function transferToCalc(r,key){
  const run=()=>{if(typeof resetTop==="function")resetTop();if(typeof resetE==="function")resetE();
   transferCore(r,key);
@@ -2428,7 +2474,7 @@ function geoModel(s,cs){const H=window.lsdHelpers;if(!H)return null;const inv=s.
  const ph=num(inv.w_parapet),dwl=num(inv.w_dwl),dwlOk=dwl>0&&dwl<=D;if(isFinite(dwl)&&dwl!==0&&!dwlOk)warn.push("Well diagram: DWL is not within the well depth, so it was not drawn.");
  const infRaw=(inv.inflows||[]).map(num).filter(v=>isFinite(v)),infl=infRaw.filter(v=>v>0&&v<=D).sort((a,b)=>a-b).filter((v,i,a)=>!i||v!==a[i-1]);
  if(infRaw.some(v=>v<=0||v>D))warn.push("Well diagram: inflow depth(s) outside the well depth were not drawn.");
- let setD=NaN;if(Dw>0){setD=Dw-.5;if(!(setD>0&&setD<=D))setD=NaN}
+ let setD=NaN;if(Dw>0){setD=Dw-.3;const sv=num(inv.w_setW);if(isFinite(sv)&&sv>0)setD=sv;if(!(setD>0&&setD<=D))setD=NaN}
  const seed=(D*131+(dia||0)*17+rows.length*7+(LD||0)*3)*1000>>>0;
  const draw=x=>{const FNT=(w,z)=>w+" "+z+"px "+FONT,Y=d=>GD.gl+d*sc,sc=(GD.yb-GD.gl)/D,yB=GD.yb,xl=113,xr=234,Wi=xr-xl;
   x.strokeStyle=INK;x.fillStyle=INK;x.lineCap="round";x.lineJoin="round";x.lineWidth=1.4;
@@ -2544,7 +2590,7 @@ function fillFor(s){
  A1(R1.pumpType,inv.w_pumpType);A1(R1.power,inv.w_power);A1(R1.hp,inv.w_hp);
  {const ir=v=>String(v==null?"":v).replace(/[^0-9.]/g,""),sd=inv.w_suctionDia==null||clean(inv.w_suctionDia)===""?"2":ir(inv.w_suctionDia),dd=ir(inv.w_deliveryDia);
   if(isNum(sd))A1(R1.suction,sd+'"');if(isNum(dd))A1(R1.delivery,dd+'"');
-  const wdp=P(I.wd,inv.w_depth);if(isNum(wdp)){const pv=(Number(clean(wdp))-0.5).toFixed(2);A1(R1.setW,pv);A1(R1.setS,pv);A1(R1.inletW,pv);A1(R1.inletS,pv)}}
+  const wdp=P(I.wd,inv.w_depth);if(isNum(wdp)){const pv=(Number(clean(wdp))-0.3).toFixed(2),sv=x=>{const m=/-?\d*\.?\d+/.exec(String(x==null?"":x));return m?Number(m[0]).toFixed(2):pv};A1(R1.setW,sv(inv.w_setW));A1(R1.setS,sv(inv.w_setS));A1(R1.inletW,sv(inv.w_inletW));A1(R1.inletS,sv(inv.w_inletS))}}
  A1(R1.discharge,P(I.q,inv.w_disch));A1(R1.dwl,inv.w_dwl);
  A1(R1.delMat,clean(inv.w_delPipe)||"HDPE");A1(R1.method,clean(inv.w_dischMethod)||"Reported");
  A1(R1.swlW,P(I.swlw,inv.w_swlw));A1(R1.swlS,P(I.swls,inv.w_swls));
@@ -4495,7 +4541,7 @@ function lab(id){const e=document.getElementById(id);if(!e)return null;let p=e.p
 const KNOWN={w_lat:"Latitude",w_lon:"Longitude",w_no:"Well No.",w_sheet:"10K Sheet No.",w_quad:"10K Sheet Quadrant",w_survey:"Gat / Survey No.",w_ownerAddr:"Owner's Name and Address",w_tal:"Taluka",w_village:"Village",w_date:"Date of Survey"};
 function allFields(r){const out=[];Object.keys(r).forEach(k=>{if(k.indexOf("__")===0||k==="calcSnapshot")return;const v=r[k];if(v==null||typeof v==="object")return;const s=String(v).trim();if(!s||s.length>500||/^data:/.test(s))return;
   out.push([KNOWN[k]||lab(k)||k.replace(/^w_/,"").replace(/([A-Z])/g," $1").replace(/^./,c=>c.toUpperCase()),s])});
-  if(r.crops&&typeof r.crops==="object"){const nm={k:"Kharif",r:"Rabi",s:"Summer"};Object.keys(nm).forEach(s=>{const a=Array.isArray(r.crops[s])?r.crops[s]:[];if(a.length)out.push(["Crops \u2013 "+nm[s],a.map(x=>[x[0],x[1]?x[1]+" ha":"",x[2]?x[2]+" waterings":""].filter(Boolean).join(", ")).join(" | ")])});}
+  if(r.crops&&typeof r.crops==="object"){const nm={k:"Kharif",r:"Rabi",s:"Summer"};Object.keys(nm).forEach(s=>{const a=Array.isArray(r.crops[s])?r.crops[s]:[];if(a.length)out.push(["Crops \u2013 "+nm[s],a.map(x=>[x[0],x[1]?x[1]+" ha":"",x[2]?x[2]+" waterings":"",x[3]?x[3]+" irrigation":""].filter(Boolean).join(", ")).join(" | ")])});}
   return out}
 function keyFacts(w){const r=w.r,v=x=>T1(x),y=w.y;const rows=[["Well No.",w.no],["Owner",w.owner],["Village",v(r.w_village||r.w_vilOther||r.w_vilSel)],["Taluka",v(r.w_tal)],["Gat / Survey No.",v(r.w_survey)],["10K Sheet / Quadrant",[v(r.w_sheet),v(r.w_quad)].filter(Boolean).join(" / ")],
   ["Date of survey",fdate(r.w_date)],["Latitude, Longitude",w.lat.toFixed(6)+", "+w.lon.toFixed(6)],["Depth bgl (m)",v(r.w_depth)||v(r.w_totalDepth)],["Dia (m)",v(r.w_diaEff)||v(r.w_diaTop)],["Curbing / lining depth (m)",v(r.w_liningDepth)],
