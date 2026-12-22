@@ -1,4 +1,4 @@
-const C="well-inventory-v68",F=["./","index.html","manifest.json","icon-192.png","icon-512.png","icon-maskable-192.png","icon-maskable-512.png","cloud-config.js","cloud/supa.js","cloud/sync.js"];
+const C="well-inventory-v71",F=["./","index.html","manifest.json","icon-192.png","icon-512.png","icon-maskable-192.png","icon-maskable-512.png","cloud-config.js","cloud/supa.js","cloud/sync.js"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{if(e.request.method!="GET")return;const u=new URL(e.request.url);if((u.origin!==location.origin&&!/cdnjs\.cloudflare\.com/.test(u.host))||u.pathname.indexOf("/dashboard")==0)return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res&&(res.ok||res.type=="opaque")&&/cdnjs\.cloudflare\.com/.test(e.request.url)){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp))}return res}).catch(()=>caches.match("index.html"))))});
